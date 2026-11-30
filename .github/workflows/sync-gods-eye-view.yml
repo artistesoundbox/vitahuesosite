@@ -7,10 +7,12 @@
 # the same steps, on a runner.
 #
 # WHEN IT RUNS
-# Once a day, and on workflow_dispatch, and on a repository_dispatch of type
-# `gev-update` (the source repo's optional notifier sends that after a push, see
-# docs/DEMO-DEPLOYMENT.md there). A run whose source commit already matches
-# .gev-source-sha stops after its own checkout.
+# On workflow_dispatch only. The daily schedule and the `gev-update`
+# repository_dispatch were removed on 2026-11-30: every automatic run reached the
+# mirror guard below and failed there, because the live demo is hand-published and
+# the guard will never accept it, so each one was a failure notification and
+# nothing else. Run it from the Actions tab when a sync is actually wanted. A run
+# whose source commit already matches .gev-source-sha stops after its own checkout.
 #
 # WHAT IT REFUSES TO DO
 # Publish a demo that is not the demo. The source ref is checked for the level
@@ -37,12 +39,6 @@ on:
         description: Rebuild and republish even when the source commit is unchanged
         type: boolean
         default: false
-  repository_dispatch:
-    types: [gev-update]
-  schedule:
-    # Daily, not minutes: the demo is a heavy artifact, and the no-op path is a
-    # checkout either way. `workflow_dispatch` is the on-demand door.
-    - cron: '17 14 * * *'
 
 # contents: write to land the sync commit, actions: write to ask this repo's own
 # Pages workflow to publish it — a push made with GITHUB_TOKEN does not trigger

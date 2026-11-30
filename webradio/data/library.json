@@ -48,6 +48,13 @@
       "description": "Lo-fi mantras and small victories. Music for the soft hour before sleep."
     },
     {
+      "id": "album-a",
+      "title": "Standing In Summit",
+      "cover": "assets/covers/albumA.jpg",
+      "year": 2026,
+      "description": "Album A, the standalone record outside the fivetilogy. Eight latin-rooted songs about faith measured against fear, silence against speech, and the climb that ends when you stop looking outside — with “Jesus Is Not Coming” at the heart of them."
+    },
+    {
       "id": "cc-sessions",
       "title": "Signal Sessions (CC)",
       "cover": "assets/art/free-cover.svg",
@@ -439,6 +446,70 @@
       "genres": [
         "Cinematic",
         "Ambient"
+      ]
+    },
+    "48": {
+      "title": "Afraid To See You",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Soul"
+      ]
+    },
+    "49": {
+      "title": "Don't Look Outside",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Pop"
+      ]
+    },
+    "50": {
+      "title": "Finding The Right One",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "R&B"
+      ]
+    },
+    "51": {
+      "title": "Loops n Lessons",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Hip-Hop"
+      ]
+    },
+    "52": {
+      "title": "Jesus Is Not Coming",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Cinematic"
+      ]
+    },
+    "53": {
+      "title": "Faith vs Fear",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Rock"
+      ]
+    },
+    "54": {
+      "title": "The Power of Silence and Speech",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Ambient"
+      ]
+    },
+    "55": {
+      "title": "Antares De Tierradentro",
+      "album": "album-a",
+      "genres": [
+        "Latin",
+        "Dancehall"
       ]
     }
   },
