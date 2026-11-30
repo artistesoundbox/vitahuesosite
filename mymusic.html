@@ -190,11 +190,8 @@ ALBUMS.forEach(function (a) {
   var sec = document.createElement('section');
   sec.className = 'album';
   var label = a.label || ('Chapter ' + a.n + ' · ' + a.month + ' ' + a.year + ' · ' + a.tracks + ' tracks');
-  var actions = a.yt
-    ? '<button class="play-btn">▶ Watch here</button>' +
-      '<a class="bl-link" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=' + a.yt + '">Watch on YouTube ↗</a>'
-    : '<button class="play-btn">▶ Play the album</button>' +
-      '<a class="bl-link" target="_blank" rel="noopener" href="https://www.bandlab.com/artistesoundbox/albums/' + a.id + '">Open on BandLab ↗</a>';
+  var actions = '<button class="play-btn">▶ Play the album</button>' +
+    '<a class="bl-link" target="_blank" rel="noopener" href="https://www.bandlab.com/artistesoundbox/albums/' + a.id + '">Open on BandLab ↗</a>';
   sec.innerHTML =
     '<div class="cover"><img src="' + a.cover + '" alt="' + esc(a.name) + ' cover art" loading="lazy"></div>' +
     '<div class="info">' +
@@ -223,12 +220,10 @@ ALBUMS.forEach(function (a) {
       return;
     }
     var f = document.createElement('iframe');
-    f.src = a.yt
-      ? 'https://www.youtube.com/embed/' + a.yt
-      : 'https://www.bandlab.com/embed/collection/?id=' + a.id;   // collection route = albums/playlists; plain ?id= is tracks-only
+    f.src = 'https://www.bandlab.com/embed/collection/?id=' + a.id;   // collection route = albums/playlists; plain ?id= is tracks-only
     f.allow = 'autoplay; encrypted-media';
     f.loading = 'lazy';
-    f.title = a.name + (a.yt ? ' — YouTube player' : ' — BandLab player');
+    f.title = a.name + ' — BandLab player';
     slot.appendChild(f);
     openPlayer = slot;
     openPlayer._btn = btn;
