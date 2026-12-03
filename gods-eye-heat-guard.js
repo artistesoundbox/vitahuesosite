@@ -411,6 +411,9 @@
     var style = document.createElement("style");
     style.id = "gev-heat-guard-style";
     style.textContent = [
+      // The class rules below set display, which would otherwise beat the UA
+      // [hidden] rule and leave a "hidden" element on screen.
+      ".gev-heat-chip[hidden],.gev-heat-backdrop[hidden],.gev-heat-dialog[hidden],.gev-heat-notice[hidden]{display:none!important}",
       ".gev-heat-chip{position:fixed;left:12px;bottom:12px;z-index:258;display:inline-flex;align-items:center;gap:6px;",
       "padding:5px 9px;border:1px solid rgba(0,212,255,.38);border-radius:999px;background:rgba(6,14,22,.84);",
       "color:#9fe8ff;font-family:var(--font-mono,'JetBrains Mono',monospace);font-size:9px;letter-spacing:.14em;",
