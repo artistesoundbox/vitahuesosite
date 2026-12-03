@@ -3,6 +3,10 @@
 <head>
   <link rel="stylesheet" href="cesium/Widgets/widgets.css">
   <script src="cesium/Cesium.js"></script>
+  <!-- Site-owned device heat guard (kept outside this mirrored build): a phone-sized
+       render budget plus a heat warning with a way to cool down or leave the page.
+       Loaded after Cesium.js and before the app module so it can hook the widget. -->
+  <script src="../gods-eye-heat-guard.js"></script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
