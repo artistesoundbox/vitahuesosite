@@ -11,8 +11,10 @@
    Exit codes are the load-bearing part:
      0  the tree is what the last mirror left — a mirror may run
      1  the tree was edited since — a mirror would delete exactly these files
-     2  nothing says this tree came from the mirror at all — refuse, and say
-        how a person can either move the work to a ref or deliberately re-record
+          2  nothing says this tree came from the mirror at all — refuse, and say
+         how a person can either move the work to a ref or deliberately re-record
+     3  the demo no longer loads the phone heat guard — a mirror would publish it
+         without one, so even --accept writes nothing
    ============================================================ */
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
@@ -58,6 +60,7 @@ function write(fixture, rel, bytes) {
   fs.mkdirSync(path.dirname(full), { recursive: true });
   fs.writeFileSync(full, bytes);
 }
+const INDEX_WITH_GUARD = "<!DOCTYPE html>\n<title>demo</title>\n<script src=\"../gods-eye-heat-guard.js\"></script>\n";
 function snapshot(fixture) {
   const out = {};
   (function step(dir) {
@@ -70,9 +73,10 @@ function snapshot(fixture) {
   })(fixture.target);
   return out;
 }
-/* A tree shaped like the real one: a hashed bundle, an index, the level. */
+/* A tree shaped like the real one: a hashed bundle, an index that loads the
+   site-owned heat guard, the level. */
 function buildTree(fixture) {
-  write(fixture, "index.html", "<!DOCTYPE html>\n<title>demo</title>\n");
+  write(fixture, "index.html", INDEX_WITH_GUARD);
   write(fixture, "assets/index-CnCVdbwK.js", "console.log('saucer');\n");
   write(fixture, "mission-level/index.pck", Buffer.from([0x47, 0x44, 0x50, 0x43, 0, 1, 2, 255, 254]));
   write(fixture, "cesium/Workers/chunk.js", "// cesium\n");
@@ -184,6 +188,47 @@ console.log("\n[fail closed on anything unreadable, and never on nothing]");
   const result = run(foreign);
   eq("a manifest from another tree is refused", result.status, 1);
   check("with every file named as edited", /edited since \(5\)/.test(result.out), result.out);
+}
+
+console.log("\n[the heat guard line the upstream build does not carry]");
+{
+  const kept = fixture("guard-kept");
+  buildTree(kept);
+  run(kept, ["--accept", "sha-guard"]);
+  eq("a tree that loads the guard still verifies", run(kept).status, 0);
+
+  /* The run that loses the line is the one that ends with --accept: the mirror
+     replaced index.html, the manifest then matches the new tree, and only the
+     browser would notice. Refusing the accept is what keeps it out of a commit. */
+  const duringAccept = fixture("guard-accept");
+  buildTree(duringAccept);
+  write(duringAccept, "index.html", "<!DOCTYPE html>\n<title>demo</title>\n");
+  const refused = run(duringAccept, ["--accept", "sha-guard"]);
+  eq("an --accept over a build that dropped it is refused", refused.status, 3);
+  check("so the loss is never recorded as the baseline", !fs.existsSync(duringAccept.manifest), duringAccept.manifest);
+  check("naming the file and the guard", refused.out.includes("index.html") && /gods-eye-heat-guard\.js/.test(refused.out), refused.out.split("\n")[2]);
+  check("and saying what would be published", /guard gone/.test(refused.out), refused.out);
+  check("and how to put it back", /<script src="\.\.\/gods-eye-heat-guard\.js"><\/script>/.test(refused.out), refused.out);
+
+  const dropped = fixture("guard-dropped");
+  buildTree(dropped);
+  run(dropped, ["--accept", "sha-guard"]);
+  write(dropped, "index.html", "<!DOCTYPE html>\n<title>demo</title>\n");
+  const result = run(dropped);
+  eq("verifying a tree that stopped loading it is refused", result.status, 3);
+  eq("and the tree it refused to check was left alone", snapshot(dropped)["index.html"],
+    crypto.createHash("sha256").update("<!DOCTYPE html>\n<title>demo</title>\n").digest("hex"));
+
+  const noIndex = fixture("guard-no-index");
+  buildTree(noIndex);
+  fs.rmSync(path.join(noIndex.target, "index.html"));
+  eq("a tree with no index.html at all is refused", run(noIndex).status, 3);
+
+  const singleQuoted = fixture("guard-single-quote");
+  buildTree(singleQuoted);
+  write(singleQuoted, "index.html", "<script src='../gods-eye-heat-guard.js'></script>\n");
+  run(singleQuoted, ["--accept", "sha-single"]);
+  eq("the quoting style does not matter", run(singleQuoted).status, 0);
 }
 
 console.log("\n[counts are not prose]");

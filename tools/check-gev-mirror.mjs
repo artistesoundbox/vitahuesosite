@@ -31,6 +31,16 @@
    treat it as the mirror's own from here": it is the deliberate act, and the
    only way past the guard.
 
+   ONE THING IT DOES LOOK AT
+   index.html, because the demo carries one site-owned line the upstream build
+   will not have: the <script> for ../gods-eye-heat-guard.js. The guard file
+   sits at the repo root, so `--delete` cannot remove it — but the mirror does
+   replace index.html, and a build's index.html has no such line. A sync can
+   therefore succeed, match its own new manifest perfectly, and publish the
+   globe with the phone heat guard gone. Both runs check for the line and exit 3
+   without it; the --accept that ends a real mirror is the one that would
+   otherwise commit the loss, and it writes nothing when it refuses.
+
    WHAT IT DOES NOT DO
    It does not fetch, build, or look at the incoming build: content that a hand
    build and a mirror build happen to share is indistinguishable, and pretending
@@ -115,6 +125,43 @@ function writeManifest(files, sourceSha) {
 if (!fs.existsSync(TARGET)) {
   console.error("no demo path to check: " + TARGET);
   process.exit(2);
+}
+
+/* The line itself, in any quoting and with an optional cache-busting query: this
+   asks whether the demo loads the guard, not how the tag was typed. A comment
+   that merely names the file does not satisfy it. */
+const GUARD_SRC = /<script\b[^>]*\bsrc\s*=\s*(["'])[^"']*gods-eye-heat-guard\.js(?:\?[^"']*)?\1/i;
+
+function guardProblem() {
+  const index = path.join(TARGET, "index.html");
+  const rel = path.relative(repoRoot, index);
+  let html;
+  try {
+    html = fs.readFileSync(index, "utf8");
+  } catch (err) {
+    return "there is no " + rel + " to load it from";
+  }
+  if (GUARD_SRC.test(html)) return null;
+  return rel + " no longer loads ../gods-eye-heat-guard.js";
+}
+
+const guard = guardProblem();
+if (guard) {
+  console.error("REFUSING: " + path.relative(repoRoot, TARGET) + " would publish without the phone heat guard.");
+  console.error("");
+  console.error("  " + guard);
+  console.error("");
+  console.error("  gods-eye-heat-guard.js is at the repo root, outside the mirrored directory, so");
+  console.error("  `rsync --delete` cannot delete it — but it does replace index.html wholesale, and");
+  console.error("  the build's index.html has no <script> for it. Mirroring anyway publishes the globe");
+  console.error("  with the guard gone: full-resolution rendering on phones and no heat warning.");
+  console.error("");
+  console.error("  Put the line back in " + path.relative(repoRoot, path.join(TARGET, "index.html")) + ", after the Cesium script and");
+  console.error("  before the app module, then run this again:");
+  console.error("    <script src=\"../gods-eye-heat-guard.js\"></script>");
+  console.error("");
+  console.error("  If the build ever carries its own equivalent, this check is the one to change.");
+  process.exit(3);
 }
 
 const actual = treeOf(TARGET);
